@@ -1,0 +1,27 @@
+{
+  "n_lines": 1825,
+  "n_distinct_pieces": 365,
+  "vocab": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "R",
+    "a",
+    "c",
+    "d",
+    "f",
+    "g"
+  ],
+  "total_tokens": 708330,
+  "length_min": 29,
+  "length_median": 370.0,
+  "length_mean": 388.12602739726026,
+  "length_max": 1218,
+  "rest_ratio": 0.07181680854968729,
+  "mean_note_run": 1.4176270820980001,
+  "p_repeat_next": 0.27414526436472497
+}
