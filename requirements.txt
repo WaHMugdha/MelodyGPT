@@ -1,0 +1,6 @@
+# PyTorch: install the CUDA build for your GPU from https://pytorch.org first.
+# (The version below is only a lower bound; do not rely on this line to get GPU support.)
+torch>=2.0
+
+numpy
+matplotlib
