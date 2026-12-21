@@ -32,7 +32,7 @@ runs/                     per-run logs, best checkpoints, samples
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install numpy matplotlib
+pip install numpy matplotlib mido
 # install PyTorch with CUDA from https://pytorch.org (pick your CUDA version)
 ```
 
