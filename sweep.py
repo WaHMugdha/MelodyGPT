@@ -34,10 +34,15 @@ p.add_argument('--seeds', default='1,2,3')
 p.add_argument('--groups', default='dropout,layers,embd,block,lr')
 p.add_argument('--max_iters', type=int, default=3000)
 p.add_argument('--gpt_file', default='gpt.py')
+p.add_argument('--eval_iters', type=int, default=50,
+               help='batches per loss estimate (gpt.py uses 200; 50 is plenty: the val set is small)')
+p.add_argument('--tf32', action='store_true',
+               help='faster fp32 matmuls on RTX 30xx/40xx and newer (no effect on older GPUs)')
 p.add_argument('--summarise', action='store_true')
 args = p.parse_args()
 
-BASE = dict(batch_size=64, block_size=256, eval_interval=100, eval_iters=50, learning_rate=3e-4,
+BASE = dict(batch_size=64, block_size=256, eval_interval=100, eval_iters=args.eval_iters,
+            learning_rate=3e-4,
             n_embd=384, n_head=6, n_layer=6, dropout=0.2, max_iters=args.max_iters)
 
 # group -> (hyperparameter, values tried besides the baseline value)
@@ -50,7 +55,7 @@ GROUPS = {
 }
 
 seeds = [int(s) for s in args.seeds.split(',')]
-chosen = [g for g in args.groups.split(',') if g]
+chosen = [g for g in args.groups.split(',') if g in GROUPS]   # '--groups none' = baseline only
 
 configs = [dict(cid='base', key=None, value=None, hp=dict(BASE))]
 for g in chosen:
@@ -86,8 +91,12 @@ def run_one(cfg, seed):
     hp = cfg['hp']
     src = open(args.gpt_file, encoding='utf-8').read()
     tmp = f'runs/_tmp_{name}.py'
+    code = patch(src, dict(hp, run_name=name, seed=seed))
+    if args.tf32:   # only in the temporary copy; gpt.py itself is untouched
+        code = code.replace('torch.manual_seed(seed)',
+                            "torch.manual_seed(seed)\ntorch.set_float32_matmul_precision('high')", 1)
     with open(tmp, 'w', encoding='utf-8') as f:
-        f.write(patch(src, dict(hp, run_name=name, seed=seed)))
+        f.write(code)
     t0 = time.time()
     print(f'[train] {name}  {hp}', flush=True)
     with open(f'runs/{name}_stdout.txt', 'w', encoding='utf-8') as out:
