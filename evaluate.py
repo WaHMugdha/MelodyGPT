@@ -42,6 +42,7 @@ p.add_argument('--n_embd', type=int, default=384)
 p.add_argument('--n_head', type=int, default=6)
 p.add_argument('--n_layer', type=int, default=6)
 p.add_argument('--dropout', type=float, default=0.2)
+p.add_argument('--use_alibi', action='store_true', help='set if the checkpoint was trained with ALiBi')
 # evaluation settings
 p.add_argument('--n_gen', type=int, default=100, help='generated sequences')
 p.add_argument('--gen_len', type=int, default=400, help='tokens per generated sequence')
@@ -83,7 +84,7 @@ src = open(args.gpt_file, encoding='utf-8').read()
 class_code = src[src.index('class Head'):src.index('model = GPTLanguageModel()')]
 ns = dict(torch=torch, nn=nn, F=F, device=device, vocab_size=vocab_size,
           block_size=block_size, n_embd=n_embd, n_head=n_head,
-          n_layer=n_layer, dropout=dropout)
+          n_layer=n_layer, dropout=dropout, use_alibi=args.use_alibi)
 exec(class_code, ns)
 model = ns['GPTLanguageModel']().to(device)
 ckpt = f'runs/{args.name}_best.pt'

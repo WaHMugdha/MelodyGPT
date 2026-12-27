@@ -43,7 +43,8 @@ args = p.parse_args()
 
 BASE = dict(batch_size=64, block_size=256, eval_interval=100, eval_iters=args.eval_iters,
             learning_rate=3e-4,
-            n_embd=384, n_head=6, n_layer=6, dropout=0.2, max_iters=args.max_iters)
+            n_embd=384, n_head=6, n_layer=6, dropout=0.2, max_iters=args.max_iters,
+            use_alibi=False)   # needs the ALiBi version of gpt.py (it has a use_alibi line)
 
 # group -> (hyperparameter, values tried besides the baseline value)
 GROUPS = {
@@ -65,6 +66,12 @@ for g in chosen:
         hp[key] = v
         assert hp['n_embd'] % hp['n_head'] == 0, 'n_embd must be divisible by n_head'
         configs.append(dict(cid=f'{key}_{v:g}', key=key, value=v, hp=hp))
+
+# ALiBi vs absolute positions, at the same block sizes as the baseline runs (--groups alibi)
+if 'alibi' in args.groups.split(','):
+    for b in (64, 128, 256):
+        configs.append(dict(cid=f'alibi_bs{b}', key=None, value=None,
+                            hp=dict(BASE, use_alibi=True, block_size=b)))
 
 os.makedirs('runs', exist_ok=True)
 
@@ -109,6 +116,8 @@ def run_one(cfg, seed):
           '--block_size', str(hp['block_size']), '--n_embd', str(hp['n_embd']),
           '--n_head', str(hp['n_head']), '--n_layer', str(hp['n_layer']),
           '--dropout', str(hp['dropout']), '--n_midi', '0']
+    if hp.get('use_alibi'):
+        ev.append('--use_alibi')
     with open(f'runs/{name}_evalout.txt', 'w', encoding='utf-8') as out:
         r = subprocess.run(ev, stdout=out, stderr=subprocess.STDOUT)
     if r.returncode != 0:
@@ -185,6 +194,24 @@ def summarise():
               f'{s["val_loss_mean"]:8.4f}+-{s["val_loss_std"]:.4f} '
               f'{s["rest_acc_mean"]:7.3f}+-{s["rest_acc_std"]:.3f} '
               f'{s["best_step_mean"]:10.0f} {s["novelty_frac_in_train_mean"]:8.3f}')
+
+    # ALiBi vs absolute position embeddings at the same block size
+    base_of = {256: 'base', 128: 'block_size_128', 64: 'block_size_64'}
+    by_id = {s['config']: s for s in summary}
+    pairs = [(s, by_id.get(base_of.get(int(s['config'].split('bs')[1])))) for s in summary
+             if s['config'].startswith('alibi_bs')]
+    if pairs:
+        print('\n=== ALiBi vs absolute position embeddings (same block_size) ===')
+        print(f'{"block_size":>10s} {"abs val_loss":>13s} {"alibi val_loss":>15s} {"delta":>8s} '
+              f'{"abs rest_acc":>13s} {"alibi rest_acc":>15s}')
+        for a, b in pairs:
+            if b is None:
+                continue
+            bs = a['config'].split('bs')[1]
+            print(f'{bs:>10s} {b["val_loss_mean"]:13.4f} {a["val_loss_mean"]:15.4f} '
+                  f'{a["val_loss_mean"] - b["val_loss_mean"]:+8.4f} '
+                  f'{b["rest_acc_mean"]:13.3f} {a["rest_acc_mean"]:15.3f}')
+        print('  negative delta = ALiBi better. Compare deltas with the baseline seed noise below.')
 
     # which hyperparameter matters most: spread of mean val loss over its tried values
     base = next((s for s in summary if s['config'] == 'base'), None)
