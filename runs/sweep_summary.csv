@@ -1,0 +1,2 @@
+config,key,value,n_seeds,val_loss_mean,val_loss_std,val_ppl_mean,val_ppl_std,rest_acc_mean,rest_acc_std,note_change_acc_mean,note_change_acc_std,best_step_mean,best_step_std,novelty_frac_in_train_mean,novelty_frac_in_train_std,self_rep_gen_mean,self_rep_gen_std
+base,-,-,3,1.1716638104668977,0.003110122540130428,3.2273682951960834,0.010042581850587075,0.4557926829268293,0.008526468619534797,0.5861080262493691,0.0019194979689928185,2500.0,0.0,0.2219012431918439,0.06308162422017309,0.5523675136176118,0.03783310525699669

@@ -50,7 +50,7 @@ GROUPS = {
 }
 
 seeds = [int(s) for s in args.seeds.split(',')]
-chosen = [g for g in args.groups.split(',') if g]
+chosen = [g for g in args.groups.split(',') if g in GROUPS]   # '--groups none' = baseline only
 
 configs = [dict(cid='base', key=None, value=None, hp=dict(BASE))]
 for g in chosen:

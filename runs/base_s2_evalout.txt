@@ -1,0 +1,45 @@
+loaded runs/base_s2_best.pt (10.75 M params)
+
+[A] teacher-forced on validation pieces
+  val_loss         1.1690
+  val_ppl          3.2187
+  acc              0.6165
+  rest_acc         0.4639
+  held_note_acc    0.7206
+  note_change_acc  0.5883
+  frac_held        0.2711
+  frac_change      0.6671
+  (uniform-guess loss = 2.639; "copy previous token" accuracy would be ~0.271)
+
+generated 185 melodies (>=30 tokens) from 100 samples
+
+[B] generated vs real (validation) melodies
+                            real  generated
+  rest_ratio               0.062      0.067
+  p_repeat                 0.273      0.250
+  mean_note_run            1.379      1.342
+  key_consistency          0.962      0.984
+  JS divergence run_hist       0.0004   (0 = identical, 1 = disjoint)
+  JS divergence interval_hist  0.0050   (0 = identical, 1 = disjoint)
+  JS divergence pitch_hist     0.0086   (0 = identical, 1 = disjoint)
+  note: the pitch-class histogram is uniform in real data because of the transposition
+  augmentation, so interval/run/key statistics are the more informative comparisons.
+
+[C] 8-gram novelty (share found in the training set)
+  generated: 0.163   real validation (reference): 0.166
+  within-melody repetition: generated 0.566   real 0.509
+  generated >> real reference suggests memorisation; self-repetition >> real suggests looping.
+
+[D] prompt -> continuation examples (saved to file)
+  prompt   : RDdEdEdERDDdEdEdERDDdEFfFfFfFfEE
+  generated: ddEdcDdEdERDDdEFfFfFfBBRfffGfffEEEEddEdcDdEdERDDdEFfFfFfFfFfBBRf
+  true     : dEdERDDdEdEdERDDdEdEdERDDdEFfFfFfDGDEfGBEcDRDdEdEdEREDDdEdEdERED
+
+  prompt   : RdEFEFEFRddEFEFEFRddEFfGfGfGfGFF
+  generated: FGFddRdEFEFEFRdEFEFREEFEFEFRddEFEFRddEFEFRddEFEFRddEFBaBaFRdEFEF
+  true     : EFEFRddEFEFEFRddEFEFEFRddEFfGfGfGdgdFGgCFDdRdEFEFEFRFddEFEFEFRFd
+
+
+wrote 0 MIDI files to runs/base_s2_midi/
+
+saved runs/base_s2_eval.json, runs/base_s2_generated.txt, runs/base_s2_prompts.txt

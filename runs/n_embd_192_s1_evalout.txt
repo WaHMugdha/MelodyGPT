@@ -1,0 +1,45 @@
+loaded runs/n_embd_192_s1_best.pt (2.72 M params)
+
+[A] teacher-forced on validation pieces
+  val_loss         1.1836
+  val_ppl          3.2660
+  acc              0.6073
+  rest_acc         0.4231
+  held_note_acc    0.7323
+  note_change_acc  0.5736
+  frac_held        0.2711
+  frac_change      0.6671
+  (uniform-guess loss = 2.639; "copy previous token" accuracy would be ~0.271)
+
+generated 167 melodies (>=30 tokens) from 100 samples
+
+[B] generated vs real (validation) melodies
+                            real  generated
+  rest_ratio               0.062      0.061
+  p_repeat                 0.273      0.305
+  mean_note_run            1.379      1.439
+  key_consistency          0.962      0.976
+  JS divergence run_hist       0.0010   (0 = identical, 1 = disjoint)
+  JS divergence interval_hist  0.0044   (0 = identical, 1 = disjoint)
+  JS divergence pitch_hist     0.0088   (0 = identical, 1 = disjoint)
+  note: the pitch-class histogram is uniform in real data because of the transposition
+  augmentation, so interval/run/key statistics are the more informative comparisons.
+
+[C] 8-gram novelty (share found in the training set)
+  generated: 0.223   real validation (reference): 0.166
+  within-melody repetition: generated 0.472   real 0.509
+  generated >> real reference suggests memorisation; self-repetition >> real suggests looping.
+
+[D] prompt -> continuation examples (saved to file)
+  prompt   : RDdEdEdERDDdEdEdERDDdEFfFfFfFfEE
+  generated: DBEdRDdEdERdEdERdEEdEdERDdEdEdEREEdEdEdERDdEFfFfFfFfEEEDBEdRDdEF
+  true     : dEdERDDdEdEdERDDdEdEdERDDdEFfFfFfDGDEfGBEcDRDdEdEdEREDDdEdEdERED
+
+  prompt   : RdEFEFEFRddEFEFEFRddEFfGfGfGfGFF
+  generated: FGFGgRdEFdRgEFEFdRdEFEFEFEFEFRdddcaBccgBBcRBccgBBcRBcBcBgcRcccgB
+  true     : EFEFRddEFEFEFRddEFEFEFRddEFfGfGfGdgdFGgCFDdRdEFEFEFRFddEFEFEFRFd
+
+
+wrote 0 MIDI files to runs/n_embd_192_s1_midi/
+
+saved runs/n_embd_192_s1_eval.json, runs/n_embd_192_s1_generated.txt, runs/n_embd_192_s1_prompts.txt

@@ -1,0 +1,144 @@
+{
+  "name": "base_s1",
+  "teacher_forced": {
+    "val_loss": 1.1709509750892375,
+    "val_ppl": 3.225058130637739,
+    "acc": 0.6158943965517242,
+    "rest_acc": 0.44686411149825783,
+    "held_note_acc": 0.7296128807831834,
+    "note_change_acc": 0.5853609288238264,
+    "frac_held": 0.2710533405172414,
+    "frac_change": 0.6670932112068966
+  },
+  "stats_real_val": {
+    "rest_ratio": 0.0619236723430033,
+    "p_repeat": 0.272721138924499,
+    "key_consistency": 0.9618459861973336,
+    "mean_note_run": 1.3785750378979282,
+    "run_hist": [
+      0.7885800909550278,
+      0.13471450227387569,
+      0.03506821627084386,
+      0.018494188984335524,
+      0.010914603335017686,
+      0.004244567963617989,
+      0.0025265285497726125,
+      0.005457301667508843
+    ],
+    "interval_hist": [
+      0.06623134328358209,
+      0.04477611940298507,
+      0.09214344941956883,
+      0.27622305140961856,
+      0.08924129353233831,
+      0.0,
+      0.07566334991708126,
+      0.17444029850746268,
+      0.07131011608623548,
+      0.04415422885572139,
+      0.0640547263681592,
+      0.0017620232172470978
+    ],
+    "pitch_hist": [
+      0.07185190500107627,
+      0.07225371313769104,
+      0.0717227523857358,
+      0.08321733515103681,
+      0.08450886130444142,
+      0.08613044414149386,
+      0.09475496878811795,
+      0.09854344550477147,
+      0.09108129439621153,
+      0.08994762143933414,
+      0.08481021740690249,
+      0.0711774413431872
+    ]
+  },
+  "stats_generated": {
+    "rest_ratio": 0.05348615090735435,
+    "p_repeat": 0.3137324210366854,
+    "key_consistency": 0.9857721844370239,
+    "mean_note_run": 1.449433304272014,
+    "run_hist": [
+      0.7784338590790204,
+      0.12697154632638505,
+      0.04018387889355631,
+      0.020131568518665294,
+      0.012720932075770786,
+      0.007965443449314416,
+      0.004161052548149322,
+      0.009431719109138464
+    ],
+    "interval_hist": [
+      0.08294893252234968,
+      0.0345756623259991,
+      0.10821733273462057,
+      0.2643997224149896,
+      0.0737641343838021,
+      0.0,
+      0.05478221823080377,
+      0.18724741805118994,
+      0.09690982569294199,
+      0.03592276605298608,
+      0.05812956688574111,
+      0.0031024207045760705
+    ],
+    "pitch_hist": [
+      0.05857985023102661,
+      0.0790004779860853,
+      0.10149237877741782,
+      0.12987944128737586,
+      0.06667905889850761,
+      0.06298794412873758,
+      0.11577885177120399,
+      0.06620107281321366,
+      0.08192150406288172,
+      0.06229751978331297,
+      0.07833660842317701,
+      0.09684529183705985
+    ]
+  },
+  "js_divergence": {
+    "run_hist": 0.001255171691658934,
+    "interval_hist": 0.005570340235473208,
+    "pitch_hist": 0.014799354244389575
+  },
+  "novelty": {
+    "generated": {
+      "frac_in_train": 0.2885838112786443,
+      "self_repetition": 0.5096929904237926
+    },
+    "real_val": {
+      "frac_in_train": 0.16556079488043113,
+      "self_repetition": 0.5090939710340182
+    },
+    "ngram": 8
+  },
+  "prompt_examples": [
+    {
+      "prompt": "RDdEdEdERDDdEdEdERDDdEFfFfFfFfEE",
+      "generated": "ddEdcDdRdEdERDDdEdERDDdEFfFfFfFfEEddEdcDdRdEdERDDdEdERaaaaaDDddd",
+      "true": "dEdERDDdEdEdERDDdEdEdERDDdEFfFfFfDGDEfGBEcDRDdEdEdEREDDdEdEdERED"
+    },
+    {
+      "prompt": "RdEFEFEFRddEFEFEFRddEFfGfGfGfGFF",
+      "generated": "dGGGdFddcdRgEFEFRddEFEFEFEFEFEFRddEFEFEFERddEFEFEFEFEFEFEFRddEFE",
+      "true": "EFEFRddEFEFEFRddEFEFEFRddEFfGfGfGdgdFGgCFDdRdEFEFEFRFddEFEFEFRFd"
+    },
+    {
+      "prompt": "REFfFfFfREEFfFfFfREEFfGgGgGgGgff",
+      "generated": "gAABADBABABBAABBABBgfBBccDEfgfEfREFfFfFfREEFfFfFfFfdcdRFFfFfFfRE",
+      "true": "FfFfREEFfFfFfREEFfFfFfREEFfGgGgGgEAEfgAcfdEREFfFfFfRfEEFfFfFfRfE"
+    },
+    {
+      "prompt": "RFfGfGfGRFFfGfGfGRFFfGgAgAgAgAGG",
+      "generated": "fEDRAAAAAABfEEcccffEEccEcffEEcAAcBAcEcEcEcffEEcDcEEEccffEEcAAcBA",
+      "true": "fGfGRFFfGfGfGRFFfGfGfGRFFfGgAgAgAFaFGAaDGEFRFfGfGfGRGFFfGfGfGRGF"
+    },
+    {
+      "prompt": "RfGgGgGgRffGgGgGgRffGgAaAaAaAagg",
+      "generated": "GfFdCagRffGgGgRffGgAaAaAaAaggGfFdRgAaAaAaAaggGfFd\nRACAGAAAaaaaAa",
+      "true": "GgGgRffGgGgGgRffGgGgGgRffGgAaAaAafBfgaBdgFfRfGgGgGgRgffGgGgGgRgf"
+    }
+  ]
+}

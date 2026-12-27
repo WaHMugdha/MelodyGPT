@@ -1,0 +1,45 @@
+loaded runs/dropout_0.3_s1_best.pt (10.75 M params)
+
+[A] teacher-forced on validation pieces
+  val_loss         1.1770
+  val_ppl          3.2445
+  acc              0.6139
+  rest_acc         0.4493
+  held_note_acc    0.7449
+  note_change_acc  0.5759
+  frac_held        0.2711
+  frac_change      0.6671
+  (uniform-guess loss = 2.639; "copy previous token" accuracy would be ~0.271)
+
+generated 155 melodies (>=30 tokens) from 100 samples
+
+[B] generated vs real (validation) melodies
+                            real  generated
+  rest_ratio               0.062      0.060
+  p_repeat                 0.273      0.291
+  mean_note_run            1.379      1.412
+  key_consistency          0.962      0.984
+  JS divergence run_hist       0.0003   (0 = identical, 1 = disjoint)
+  JS divergence interval_hist  0.0027   (0 = identical, 1 = disjoint)
+  JS divergence pitch_hist     0.0119   (0 = identical, 1 = disjoint)
+  note: the pitch-class histogram is uniform in real data because of the transposition
+  augmentation, so interval/run/key statistics are the more informative comparisons.
+
+[C] 8-gram novelty (share found in the training set)
+  generated: 0.232   real validation (reference): 0.166
+  within-melody repetition: generated 0.548   real 0.509
+  generated >> real reference suggests memorisation; self-repetition >> real suggests looping.
+
+[D] prompt -> continuation examples (saved to file)
+  prompt   : RDdEdEdERDDdEdEdERDDdEFfFfFfFfEE
+  generated: ddEdcDdRdEdERDDdEFfFfFfFffFffffEEddEdcdcRBBBBBaaaaaBBBaaaaaBBBBB
+  true     : dEdERDDdEdEdERDDdEdEdERDDdEFfFfFfDGDEfGBEcDRDdEdEdEREDDdEdEdERED
+
+  prompt   : RdEFEFEFRddEFEFEFRddEFfGfGfGfGFF
+  generated: FGFGggFdcdRgFgFgFgFgFggFgggFggggFdcdFdggFcRdcCagRdEFEFEFRddEFEFE
+  true     : EFEFRddEFEFEFRddEFEFEFRddEFfGfGfGdgdFGgCFDdRdEFEFEFRFddEFEFEFRFd
+
+
+wrote 0 MIDI files to runs/dropout_0.3_s1_midi/
+
+saved runs/dropout_0.3_s1_eval.json, runs/dropout_0.3_s1_generated.txt, runs/dropout_0.3_s1_prompts.txt
