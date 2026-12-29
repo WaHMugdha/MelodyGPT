@@ -1,13 +1,13 @@
 import torch
 import torch.nn as nn
 from torch.nn import functional as F
-import json, os  # [CHANGE] needed to read the split file and save outputs
+import json, os
 
 # hyperparameters
 batch_size = 64 # how many independent sequences will we process in parallel?
 block_size = 256 # what is the maximum context length for predictions?
 max_iters = 5000
-eval_interval = 100 # [CHANGE] was 500: finer resolution to see where overfitting starts
+eval_interval = 100 
 learning_rate = 3e-4
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 eval_iters = 200
@@ -15,15 +15,14 @@ n_embd = 384
 n_head = 6
 n_layer = 6
 dropout = 0.2
-use_alibi = True # [ARCH] True: ALiBi relative positions (no position embedding table); False: original absolute embeddings
-seed = 1337 # [CHANGE] was hard-coded in torch.manual_seed(1337); needed for multi-seed runs
-run_name = 'baseline' # [CHANGE] names the output files of this run
+use_alibi = False # [ARCH] True: ALiBi relative positions (no position embedding table); False: original absolute embeddings
+seed = 1337
+run_name = 'baseline'
 # ------------
 
-torch.manual_seed(seed) # [CHANGE] uses the variable above
-os.makedirs('runs', exist_ok=True) # [CHANGE]
+torch.manual_seed(seed)
+os.makedirs('runs', exist_ok=True)
 
-# [CHANGE] read the melody dataset: one melody per line, spaces removed (all tokens are single characters)
 with open('inputMelodiesAugmented.txt', 'r', encoding='utf-8') as f:
     lines = [''.join(l.split()) for l in f.read().splitlines() if l.strip()]
 text = '\n'.join(lines) + '\n' # '\n' is kept as an end-of-melody token
@@ -37,8 +36,6 @@ itos = { i:ch for i,ch in enumerate(chars) }
 encode = lambda s: [stoi[c] for c in s] # encoder: take a string, output a list of integers
 decode = lambda l: ''.join([itos[i] for i in l]) # decoder: take a list of integers, output a string
 
-# [CHANGE] Train and validation splits by PIECE (all 5 transposed copies of a piece stay together),
-# instead of the first/last 90% of the text, which would leak transposed copies into validation
 with open('eda_output/split_groups.json') as f:
     split = json.load(f)
 train_data = torch.tensor(encode(''.join(lines[i] + '\n' for i in split['train_line_indices'])), dtype=torch.long)
@@ -71,7 +68,7 @@ def estimate_loss():
 class Head(nn.Module):
     """ one head of self-attention """
 
-    def __init__(self, head_size, slope=0.0): # [ARCH] slope: this head's ALiBi slope
+    def __init__(self, head_size, slope=0.0):
         super().__init__()
         self.key = nn.Linear(n_embd, head_size, bias=False)
         self.query = nn.Linear(n_embd, head_size, bias=False)
@@ -106,7 +103,7 @@ class MultiHeadAttention(nn.Module):
 
     def __init__(self, num_heads, head_size):
         super().__init__()
-        slopes = [2 ** (-8 * (h + 1) / num_heads) for h in range(num_heads)] # [ARCH] geometric slopes: from short-range to long-range heads
+        slopes = [2 ** (-8 * (h + 1) / num_heads) for h in range(num_heads)]
         self.heads = nn.ModuleList([Head(head_size, slopes[h]) for h in range(num_heads)])
         self.proj = nn.Linear(head_size * num_heads, n_embd)
         self.dropout = nn.Dropout(dropout)
@@ -219,8 +216,8 @@ print(sum(p.numel() for p in m.parameters())/1e6, 'M parameters')
 # create a PyTorch optimizer
 optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
 
-best_val = float('inf') # [CHANGE] used to keep the best checkpoint (the final model overfits)
-with open(f'runs/{run_name}_log.csv', 'w') as logf: # [CHANGE] loss log for the report's figures
+best_val = float('inf')
+with open(f'runs/{run_name}_log.csv', 'w') as logf: 
     logf.write('step,train_loss,val_loss\n')
 
 for iter in range(max_iters):
@@ -229,9 +226,9 @@ for iter in range(max_iters):
     if iter % eval_interval == 0 or iter == max_iters - 1:
         losses = estimate_loss()
         print(f"step {iter}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}")
-        with open(f'runs/{run_name}_log.csv', 'a') as logf: # [CHANGE]
+        with open(f'runs/{run_name}_log.csv', 'a') as logf:
             logf.write(f"{iter},{losses['train']:.4f},{losses['val']:.4f}\n")
-        if losses['val'] < best_val: # [CHANGE]
+        if losses['val'] < best_val:
             best_val = losses['val']
             torch.save(model.state_dict(), f'runs/{run_name}_best.pt')
 
@@ -244,11 +241,11 @@ for iter in range(max_iters):
     loss.backward()
     optimizer.step()
 
-print(f'best val loss {best_val:.4f}') # [CHANGE]
+print(f'best val loss {best_val:.4f}')
 
 # generate from the model
-model.load_state_dict(torch.load(f'runs/{run_name}_best.pt')) # [CHANGE] sample from the best checkpoint
-context = torch.full((1, 1), stoi['\n'], dtype=torch.long, device=device) # [CHANGE] start of a melody (was zeros)
+model.load_state_dict(torch.load(f'runs/{run_name}_best.pt')) 
+context = torch.full((1, 1), stoi['\n'], dtype=torch.long, device=device)
 sample = decode(m.generate(context, max_new_tokens=500)[0].tolist())
 print(sample)
-open(f'runs/{run_name}_samples.txt', 'w').write(sample) # [CHANGE]
+open(f'runs/{run_name}_samples.txt', 'w').write(sample) 
