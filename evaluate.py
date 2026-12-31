@@ -53,6 +53,7 @@ p.add_argument('--prompt_len', type=int, default=32)
 p.add_argument('--cont_len', type=int, default=64)
 p.add_argument('--n_midi', type=int, default=5)
 p.add_argument('--seed', type=int, default=0)
+p.add_argument('--out_suffix', default='', help='appended to output file names, e.g. _T0.9')
 args = p.parse_args()
 
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -92,7 +93,7 @@ model.load_state_dict(torch.load(ckpt, map_location=device))
 model.eval()
 print(f'loaded {ckpt} ({sum(p.numel() for p in model.parameters()) / 1e6:.2f} M params)')
 
-out_prefix = f'runs/{args.name}'
+out_prefix = f'runs/{args.name}{args.out_suffix}'
 results = {'name': args.name}
 
 
@@ -132,6 +133,10 @@ for k, v in tf.items():
 print(f'  (uniform-guess loss = {math.log(vocab_size):.3f}; '
       f'"copy previous token" accuracy would be ~{tf["frac_held"]:.3f})')
 
+
+# ------------------------------------------------------------ A2. n-gram baselines
+# Simple count-based models (add-k smoothing, trained on the same training pieces) put the
+# GPT's validation loss in context: a useful model must clearly beat them.
 train_np = np.array(encode(''.join(l + '\n' for l in train_lines)))
 val_np = val_data.numpy()
 
@@ -269,6 +274,9 @@ print(f'  within-melody repetition: generated {nov_fake["self_repetition"]:.3f} 
       f'real {nov_real["self_repetition"]:.3f}')
 print('  generated >> real reference suggests memorisation; self-repetition >> real suggests looping.')
 
+# ------------------------------------------------------------ C2. control melodies
+# What do "bad" melodies score? shuffled = real tokens in random order (same note content,
+# no sequence structure); iid = tokens drawn independently from the training frequencies.
 rng = np.random.default_rng(args.seed)
 freq = Counter(ch for l in train_lines for ch in l)
 toks = sorted(freq)
