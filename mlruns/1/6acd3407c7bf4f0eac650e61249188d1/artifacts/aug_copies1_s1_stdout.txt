@@ -1,0 +1,36 @@
+10.74971 M parameters
+step 0: train loss 2.7506, val loss 2.7321
+step 100: train loss 1.8251, val loss 1.8660
+step 200: train loss 1.7046, val loss 1.7618
+step 300: train loss 1.6523, val loss 1.7408
+step 400: train loss 1.6121, val loss 1.7684
+step 500: train loss 1.5366, val loss 1.7869
+step 600: train loss 1.4700, val loss 1.8219
+step 700: train loss 1.3873, val loss 1.8583
+step 800: train loss 1.3090, val loss 1.9678
+step 900: train loss 1.2022, val loss 2.0146
+step 1000: train loss 1.0769, val loss 2.1252
+step 1100: train loss 0.9664, val loss 2.2102
+step 1200: train loss 0.8514, val loss 2.3448
+step 1300: train loss 0.7545, val loss 2.4200
+step 1400: train loss 0.6717, val loss 2.5825
+step 1500: train loss 0.5876, val loss 2.6443
+step 1600: train loss 0.5187, val loss 2.8225
+step 1700: train loss 0.4668, val loss 2.8588
+step 1800: train loss 0.4096, val loss 3.0204
+step 1900: train loss 0.3757, val loss 3.0376
+step 2000: train loss 0.3445, val loss 3.1133
+step 2100: train loss 0.3194, val loss 3.2322
+step 2200: train loss 0.2947, val loss 3.3631
+step 2300: train loss 0.2743, val loss 3.4026
+step 2400: train loss 0.2570, val loss 3.4738
+step 2500: train loss 0.2417, val loss 3.4888
+step 2600: train loss 0.2267, val loss 3.6226
+step 2700: train loss 0.2227, val loss 3.6465
+step 2800: train loss 0.2088, val loss 3.6686
+step 2900: train loss 0.2011, val loss 3.7766
+step 2999: train loss 0.1926, val loss 3.7823
+best val loss 1.7408
+
+gagdDFgfFFFRgFgggRdFggggdFdcagFRCgCCgFggggFgFggggCggagggggFCCagggCdCdRCddCcCRFggdCcCaggggCccFdCgRgCggggggRCRaggggggggCagagRdCaCAgggaagdCCCRggggFgDdARAggAggDdDddFDCdDdCddDddDCddGGGGRdddddGGdDgddDddRddDggGCRgdDDdRGDAGGaAFFRGFddDDdRFRddDddRFGFgdDDddDRadDdgAaddFddGRdFDRDRDRaaFaddDdDDRARggcdddcddFEggagggdaggaggRgggggRgagfggacgcRagggdFfdFddcFgagfRffgEagdcRBcRagggagagf
+RFddfgaagfdRdRddcccaagRaggfagfddfffgaagaagRaagRagggfdcfdFcafdRagfdcRfagcgRBgfdRfgffRfgfRcagfFgRagdcRdRdacddFccgagGRcgagfdcdBccRaRFFgfdR

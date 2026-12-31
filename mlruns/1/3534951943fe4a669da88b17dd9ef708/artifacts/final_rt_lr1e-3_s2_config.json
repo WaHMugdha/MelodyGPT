@@ -1,0 +1,17 @@
+{
+  "batch_size": 64,
+  "block_size": 256,
+  "eval_interval": 100,
+  "eval_iters": 50,
+  "learning_rate": 0.001,
+  "n_embd": 384,
+  "n_head": 6,
+  "n_layer": 6,
+  "dropout": 0.2,
+  "max_iters": 3000,
+  "use_alibi": false,
+  "n_copies": 5,
+  "random_transpose": true,
+  "seed": 2,
+  "name": "final_rt_lr1e-3_s2"
+}

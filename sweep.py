@@ -38,13 +38,16 @@ p.add_argument('--eval_iters', type=int, default=50,
                help='batches per loss estimate (gpt.py uses 200; 50 is plenty: the val set is small)')
 p.add_argument('--tf32', action='store_true',
                help='faster fp32 matmuls on RTX 30xx/40xx and newer (no effect on older GPUs)')
+p.add_argument('--only', default='', help='comma-separated config ids to train (e.g. final_rt_lr1e-3)')
+p.add_argument('--mlflow', action='store_true', help='log every newly finished run to MLflow (see mlflow_log.py)')
 p.add_argument('--summarise', action='store_true')
 args = p.parse_args()
 
 BASE = dict(batch_size=64, block_size=256, eval_interval=100, eval_iters=args.eval_iters,
             learning_rate=3e-4,
             n_embd=384, n_head=6, n_layer=6, dropout=0.2, max_iters=args.max_iters,
-            use_alibi=False)   # needs the ALiBi version of gpt.py (it has a use_alibi line)
+            use_alibi=False,   # needs the ALiBi version of gpt.py (it has a use_alibi line)
+            n_copies=5, random_transpose=False)   # augmentation switches, also in that gpt.py
 
 # group -> (hyperparameter, values tried besides the baseline value)
 GROUPS = {
@@ -55,23 +58,42 @@ GROUPS = {
     'lr': ('learning_rate', [1e-4, 1e-3]),
 }
 
+ALL_GROUPS = ['dropout', 'layers', 'embd', 'block', 'lr', 'alibi', 'aug', 'final']
+
+
+def build_configs(group_names):
+    cfgs = [dict(cid='base', key=None, value=None, hp=dict(BASE))]
+    for g in group_names:                      # one-at-a-time hyperparameter groups
+        if g in GROUPS:
+            key, values = GROUPS[g]
+            for v in values:
+                hp = dict(BASE)
+                hp[key] = v
+                assert hp['n_embd'] % hp['n_head'] == 0, 'n_embd must be divisible by n_head'
+                cfgs.append(dict(cid=f'{key}_{v:g}', key=key, value=v, hp=hp))
+    if 'alibi' in group_names:                 # ALiBi vs absolute positions, same block sizes
+        for b in (64, 128, 256):
+            cfgs.append(dict(cid=f'alibi_bs{b}', key=None, value=None,
+                             hp=dict(BASE, use_alibi=True, block_size=b)))
+    if 'aug' in group_names:                   # augmentation ablation
+        for cid, upd in (('aug_copies1', dict(n_copies=1)),
+                         ('aug_copies3', dict(n_copies=3)),
+                         ('aug_rt5', dict(random_transpose=True)),
+                         ('aug_rt1', dict(n_copies=1, random_transpose=True))):
+            cfgs.append(dict(cid=cid, key=None, value=None, hp=dict(BASE, **upd)))
+    if 'final' in group_names:                 # candidate final configurations
+        cfgs.append(dict(cid='final_rt_lr1e-3', key=None, value=None,
+                         hp=dict(BASE, random_transpose=True, learning_rate=1e-3)))
+        cfgs.append(dict(cid='final_rt_6k', key=None, value=None,
+                         hp=dict(BASE, random_transpose=True, max_iters=6000)))
+    return cfgs
+
+
 seeds = [int(s) for s in args.seeds.split(',')]
-chosen = [g for g in args.groups.split(',') if g in GROUPS]   # '--groups none' = baseline only
-
-configs = [dict(cid='base', key=None, value=None, hp=dict(BASE))]
-for g in chosen:
-    key, values = GROUPS[g]
-    for v in values:
-        hp = dict(BASE)
-        hp[key] = v
-        assert hp['n_embd'] % hp['n_head'] == 0, 'n_embd must be divisible by n_head'
-        configs.append(dict(cid=f'{key}_{v:g}', key=key, value=v, hp=hp))
-
-# ALiBi vs absolute positions, at the same block sizes as the baseline runs (--groups alibi)
-if 'alibi' in args.groups.split(','):
-    for b in (64, 128, 256):
-        configs.append(dict(cid=f'alibi_bs{b}', key=None, value=None,
-                            hp=dict(BASE, use_alibi=True, block_size=b)))
+configs = build_configs(args.groups.split(','))        # what gets TRAINED in this call
+if args.only:                                          # --only cid1,cid2 : just these configurations
+    configs = [c for c in configs if c['cid'] in args.only.split(',')]
+all_configs = build_configs(ALL_GROUPS)                # what the summary tables always cover
 
 os.makedirs('runs', exist_ok=True)
 
@@ -126,6 +148,9 @@ def run_one(cfg, seed):
     with open(f'runs/{name}_config.json', 'w') as f:
         json.dump(dict(hp, seed=seed, name=name), f, indent=2)
     print(f'  done in {time.time() - t0:.0f}s', flush=True)
+    if args.mlflow:
+        import mlflow_log
+        mlflow_log.log_run(name)
     return name
 
 
@@ -155,7 +180,7 @@ def run_row(cfg, seed):
 
 
 def summarise():
-    rows = [r for c in configs for s in seeds if (r := run_row(c, s))]
+    rows = [r for c in all_configs for s in range(1, 6) if (r := run_row(c, s))]
     if not rows:
         print('no finished runs yet')
         return
@@ -170,7 +195,7 @@ def summarise():
     for r in rows:
         by_cfg[r['config']].append(r)
     summary = []
-    for c in configs:
+    for c in all_configs:
         rs = by_cfg.get(c['cid'])
         if not rs:
             continue
@@ -212,6 +237,18 @@ def summarise():
                   f'{a["val_loss_mean"] - b["val_loss_mean"]:+8.4f} '
                   f'{b["rest_acc_mean"]:13.3f} {a["rest_acc_mean"]:15.3f}')
         print('  negative delta = ALiBi better. Compare deltas with the baseline seed noise below.')
+
+    # data augmentation ablation vs the baseline (5 stored copies, no random transposition)
+    aug = [s for s in summary if s['config'].startswith(('aug_', 'final_'))]
+    b0 = by_id.get('base')
+    if aug and b0:
+        print('\n=== data augmentation ablation (same iterations, same validation pieces) ===')
+        print(f'{"config":14s} {"val_loss":>9s} {"delta":>8s} {"rest_acc":>9s} {"best_step":>10s}')
+        for s in [b0] + aug:
+            print(f'{s["config"]:14s} {s["val_loss_mean"]:9.4f} '
+                  f'{s["val_loss_mean"] - b0["val_loss_mean"]:+8.4f} {s["rest_acc_mean"]:9.3f} '
+                  f'{s["best_step_mean"]:10.0f}')
+        print('  copies1/3 = fewer stored transpositions; rt = random transposition on the fly.')
 
     # which hyperparameter matters most: spread of mean val loss over its tried values
     base = next((s for s in summary if s['config'] == 'base'), None)

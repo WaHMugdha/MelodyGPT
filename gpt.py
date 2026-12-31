@@ -7,7 +7,7 @@ import json, os
 batch_size = 64 # how many independent sequences will we process in parallel?
 block_size = 256 # what is the maximum context length for predictions?
 max_iters = 5000
-eval_interval = 100 
+eval_interval = 100
 learning_rate = 3e-4
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 eval_iters = 200
@@ -16,12 +16,15 @@ n_head = 6
 n_layer = 6
 dropout = 0.2
 use_alibi = False # [ARCH] True: ALiBi relative positions (no position embedding table); False: original absolute embeddings
+n_copies = 5 # [AUG] transposed copies (+1..+5 semitones) of each training piece that are used (1..5)
+random_transpose = False # [AUG] True: also shift every training sequence by a random 0..11 semitones
 seed = 1337
 run_name = 'baseline'
 # ------------
 
 torch.manual_seed(seed)
 os.makedirs('runs', exist_ok=True)
+
 
 with open('inputMelodiesAugmented.txt', 'r', encoding='utf-8') as f:
     lines = [''.join(l.split()) for l in f.read().splitlines() if l.strip()]
@@ -38,7 +41,16 @@ decode = lambda l: ''.join([itos[i] for i in l]) # decoder: take a list of integ
 
 with open('eda_output/split_groups.json') as f:
     split = json.load(f)
-train_data = torch.tensor(encode(''.join(lines[i] + '\n' for i in split['train_line_indices'])), dtype=torch.long)
+n_orig = 365 # [AUG] line i is piece i % 365, transposed by (i // 365) + 1 semitones
+train_idx = [i for i in split['train_line_indices'] if i // n_orig < n_copies] # [AUG] use only the first n_copies transpositions
+train_data = torch.tensor(encode(''.join(lines[i] + '\n' for i in train_idx)), dtype=torch.long)
+
+# [AUG] lookup tables that transpose a sequence of token ids by k semitones (rests and '\n' stay fixed)
+chromatic = 'CcDdEFfGgAaB' # lowercase = sharp (c = C#, d = D#, f = F#, g = G#, a = A#)
+shift_tables = torch.arange(vocab_size).repeat(12, 1)
+for k in range(12):
+    for j, ch in enumerate(chromatic):
+        shift_tables[k, stoi[ch]] = stoi[chromatic[(j + k) % 12]]
 val_data = torch.tensor(encode(''.join(lines[i] + '\n' for i in split['val_line_indices'])), dtype=torch.long)
 
 # data loading
@@ -48,6 +60,9 @@ def get_batch(split):
     ix = torch.randint(len(data) - block_size, (batch_size,))
     x = torch.stack([data[i:i+block_size] for i in ix])
     y = torch.stack([data[i+1:i+block_size+1] for i in ix])
+    if split == 'train' and random_transpose: # [AUG] a different random key for every sequence in the batch
+        k = torch.randint(12, (batch_size, 1))
+        x, y = shift_tables[k, x], shift_tables[k, y]
     x, y = x.to(device), y.to(device)
     return x, y
 
@@ -68,7 +83,7 @@ def estimate_loss():
 class Head(nn.Module):
     """ one head of self-attention """
 
-    def __init__(self, head_size, slope=0.0):
+    def __init__(self, head_size, slope=0.0): # [ARCH] slope: this head's ALiBi slope
         super().__init__()
         self.key = nn.Linear(n_embd, head_size, bias=False)
         self.query = nn.Linear(n_embd, head_size, bias=False)
@@ -103,7 +118,7 @@ class MultiHeadAttention(nn.Module):
 
     def __init__(self, num_heads, head_size):
         super().__init__()
-        slopes = [2 ** (-8 * (h + 1) / num_heads) for h in range(num_heads)]
+        slopes = [2 ** (-8 * (h + 1) / num_heads) for h in range(num_heads)] # [ARCH] geometric slopes: from short-range to long-range heads
         self.heads = nn.ModuleList([Head(head_size, slopes[h]) for h in range(num_heads)])
         self.proj = nn.Linear(head_size * num_heads, n_embd)
         self.dropout = nn.Dropout(dropout)
@@ -217,7 +232,7 @@ print(sum(p.numel() for p in m.parameters())/1e6, 'M parameters')
 optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
 
 best_val = float('inf')
-with open(f'runs/{run_name}_log.csv', 'w') as logf: 
+with open(f'runs/{run_name}_log.csv', 'w') as logf:
     logf.write('step,train_loss,val_loss\n')
 
 for iter in range(max_iters):
@@ -244,8 +259,8 @@ for iter in range(max_iters):
 print(f'best val loss {best_val:.4f}')
 
 # generate from the model
-model.load_state_dict(torch.load(f'runs/{run_name}_best.pt')) 
+model.load_state_dict(torch.load(f'runs/{run_name}_best.pt'))
 context = torch.full((1, 1), stoi['\n'], dtype=torch.long, device=device)
 sample = decode(m.generate(context, max_new_tokens=500)[0].tolist())
 print(sample)
-open(f'runs/{run_name}_samples.txt', 'w').write(sample) 
+open(f'runs/{run_name}_samples.txt', 'w').write(sample)
