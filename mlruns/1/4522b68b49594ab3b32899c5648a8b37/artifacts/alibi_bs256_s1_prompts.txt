@@ -1,0 +1,20 @@
+prompt   : RDdEdEdERDDdEdEdERDDdEFfFfFfFfEE
+generated: ddEdcBffdcBdEfBBcdEdBBgRBfgfcBfEEEfffEdccBBBBcdEcRBBBcdEfEdBBcdE
+true     : dEdERDDdEdEdERDDdEdEdERDDdEFfFfFfDGDEfGBEcDRDdEdEdEREDDdEdEdERED
+
+prompt   : RdEFEFEFRddEFEFEFRddEFfGfGfGfGFF
+generated: FGFGFFFFGdRgEFEEFRddEFfGfEEECCCRdcCggRgggaRdcCagRgagCgaCgFRgggga
+true     : EFEFRddEFEFEFRddEFEFEFRddEFfGfGfGdgdFGgCFDdRdEFEFEFRFddEFEFEFRFd
+
+prompt   : REFfFfFfREEFfFfFfREEFfGgGgGgGgff
+generated: ggggfddRdddddaRBdFfgFdcccREEEFdcREdcRFdFfFfFFfFfREEdFfGgGgGgGgfg
+true     : FfFfREEFfFfFfREEFfFfFfREEFfGgGgGgEAEfgAcfdEREFfFfFfRfEEFfFfFfRfE
+
+prompt   : RFfGfGfGRFFfGfGfGRFFfGgAgAgAgAGG
+generated: GAGGAFAAAABBBBccDffgAgggAgAgAgAgfgAgAgAgABBBccDDcEEEccREEEfEEBGf
+true     : fGfGRFFfGfGfGRFFfGfGfGRFFfGgAgAgAFaFGAaDGEFRFfGfGfGRGFFfGfGfGRGF
+
+prompt   : RfGgGgGgRffGgGgGgRffGgAaAaAaAagg
+generated: GfFEEfREfEgcEEcEffEREcEcEcEcEEcEffgAABBBBARBBBBBARAACAGAAAaBBBAc
+true     : GgGgRffGgGgGgRffGgGgGgRffGgAaAaAafBfgaBdgFfRfGgGgGgRgffGgGgGgRgf
+

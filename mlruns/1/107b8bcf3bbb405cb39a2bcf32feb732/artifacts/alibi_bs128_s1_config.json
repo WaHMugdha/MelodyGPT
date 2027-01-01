@@ -1,0 +1,15 @@
+{
+  "batch_size": 64,
+  "block_size": 128,
+  "eval_interval": 100,
+  "eval_iters": 50,
+  "learning_rate": 0.0003,
+  "n_embd": 384,
+  "n_head": 6,
+  "n_layer": 6,
+  "dropout": 0.2,
+  "max_iters": 3000,
+  "use_alibi": true,
+  "seed": 1,
+  "name": "alibi_bs128_s1"
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "subset": "all pieces",
+    "n": 365,
+    "mean_loss": 0.9551152288509961,
+    "spearman": -0.1574939236745007,
+    "p_value": 0.0025491161034817667,
+    "slope_per_decade_raw": -0.024931178164087884,
+    "slope_se_raw": 0.006692621073890913,
+    "slope_per_decade_ctrl": -0.008712556083702703,
+    "slope_se_ctrl": 0.007930587802651616
+  },
+  {
+    "subset": "training pieces",
+    "n": 329,
+    "mean_loss": 0.9409869805276792,
+    "spearman": -0.1593081782088975,
+    "p_value": 0.0037661178123447967,
+    "slope_per_decade_raw": -0.02607242824313267,
+    "slope_se_raw": 0.007092084113372655,
+    "slope_per_decade_ctrl": -0.005746327292955197,
+    "slope_se_ctrl": 0.008324907961237393
+  },
+  {
+    "subset": "validation pieces",
+    "n": 36,
+    "mean_loss": 1.0842317204724192,
+    "spearman": -0.15171618205143317,
+    "p_value": 0.37707423895249625,
+    "slope_per_decade_raw": -0.013193952715560009,
+    "slope_se_raw": 0.01812533910323008,
+    "slope_per_decade_ctrl": -0.034156492696108764,
+    "slope_se_ctrl": 0.022349372844918294
+  }
+]

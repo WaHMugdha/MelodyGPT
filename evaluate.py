@@ -53,6 +53,7 @@ p.add_argument('--prompt_len', type=int, default=32)
 p.add_argument('--cont_len', type=int, default=64)
 p.add_argument('--n_midi', type=int, default=5)
 p.add_argument('--seed', type=int, default=0)
+p.add_argument('--out_suffix', default='', help='appended to output file names, e.g. _T0.9')
 args = p.parse_args()
 
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
@@ -92,7 +93,7 @@ model.load_state_dict(torch.load(ckpt, map_location=device))
 model.eval()
 print(f'loaded {ckpt} ({sum(p.numel() for p in model.parameters()) / 1e6:.2f} M params)')
 
-out_prefix = f'runs/{args.name}'
+out_prefix = f'runs/{args.name}{args.out_suffix}'
 results = {'name': args.name}
 
 
@@ -132,6 +133,31 @@ for k, v in tf.items():
 print(f'  (uniform-guess loss = {math.log(vocab_size):.3f}; '
       f'"copy previous token" accuracy would be ~{tf["frac_held"]:.3f})')
 
+
+# ------------------------------------------------------------ A2. n-gram baselines
+# Simple count-based models (add-k smoothing, trained on the same training pieces) put the
+# GPT's validation loss in context: a useful model must clearly beat them.
+train_np = np.array(encode(''.join(l + '\n' for l in train_lines)))
+val_np = val_data.numpy()
+
+
+def ngram_loss(order, k=0.05):
+    V = vocab_size
+    if order == 1:
+        c = np.bincount(train_np, minlength=V) + k
+        return float(-np.log((c / c.sum())[val_np[1:]]).mean())
+    counts = np.zeros((V,) * order)
+    np.add.at(counts, tuple(train_np[i:len(train_np) - order + 1 + i] for i in range(order)), 1)
+    probs = (counts + k) / (counts.sum(-1, keepdims=True) + k * V)
+    return float(-np.log(probs[tuple(val_np[i:len(val_np) - order + 1 + i]
+                                     for i in range(order))]).mean())
+
+
+results['ngram_baselines'] = {f'{o}-gram': ngram_loss(o) for o in range(1, 6)}
+print('\n[A2] count-based n-gram baselines (validation loss, add-0.05 smoothing, not tuned)')
+for name, v in results['ngram_baselines'].items():
+    print(f'  {name}: {v:.3f}')
+print(f'  GPT: {tf["val_loss"]:.3f}   uniform guess: {math.log(vocab_size):.3f}')
 
 # ------------------------------------------------------------ generation
 @torch.no_grad()
@@ -247,6 +273,42 @@ print(f'  generated: {nov_fake["frac_in_train"]:.3f}   real validation (referenc
 print(f'  within-melody repetition: generated {nov_fake["self_repetition"]:.3f}   '
       f'real {nov_real["self_repetition"]:.3f}')
 print('  generated >> real reference suggests memorisation; self-repetition >> real suggests looping.')
+
+# ------------------------------------------------------------ C2. control melodies
+# What do "bad" melodies score? shuffled = real tokens in random order (same note content,
+# no sequence structure); iid = tokens drawn independently from the training frequencies.
+rng = np.random.default_rng(args.seed)
+freq = Counter(ch for l in train_lines for ch in l)
+toks = sorted(freq)
+pr = np.array([freq[t] for t in toks], dtype=float)
+pr /= pr.sum()
+real_trunc = [l[:args.gen_len] for l in val_lines]
+controls = {
+    'real': real_trunc,
+    'generated': gen_lines,
+    'shuffled': [''.join(rng.permutation(list(l))) for l in real_trunc],
+    'iid': [''.join(rng.choice(toks, size=len(l), p=pr)) for l in gen_lines],
+}
+cstats = {k: music_stats(v) for k, v in controls.items()}
+cnov = {k: novelty(v, train_set, args.ngram) for k, v in controls.items()}
+ref = cstats['real']
+print('\n[C2] generated melodies vs controls (what a bad model would score)')
+print(f'  {"":24s}' + ''.join(f'{k:>11s}' for k in controls))
+for m in ('rest_ratio', 'p_repeat', 'mean_note_run', 'key_consistency'):
+    print(f'  {m:24s}' + ''.join(f'{cstats[k][m]:11.3f}' for k in controls))
+for m in ('run_hist', 'interval_hist'):
+    print(f'  JS div. {m:16s}' + ''.join(f'{js(ref[m], cstats[k][m]):11.4f}' for k in controls))
+print(f'  {str(args.ngram) + "-gram in train":24s}'
+      + ''.join(f'{cnov[k]["frac_in_train"]:11.3f}' for k in controls))
+print(f'  {"within-melody repetition":24s}'
+      + ''.join(f'{cnov[k]["self_repetition"]:11.3f}' for k in controls))
+results['controls'] = {k: dict(
+    rest_ratio=cstats[k]['rest_ratio'], p_repeat=cstats[k]['p_repeat'],
+    mean_note_run=cstats[k]['mean_note_run'], key_consistency=cstats[k]['key_consistency'],
+    js_run=js(ref['run_hist'], cstats[k]['run_hist']),
+    js_interval=js(ref['interval_hist'], cstats[k]['interval_hist']),
+    frac_in_train=cnov[k]['frac_in_train'], self_repetition=cnov[k]['self_repetition'])
+    for k in controls}
 
 # ------------------------------------------------------------ D. prompt -> continuation
 print('\n[D] prompt -> continuation examples (saved to file)')

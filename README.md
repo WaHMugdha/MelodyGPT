@@ -1,7 +1,6 @@
 # MelodyGPT
 
-A character-level GPT repurposed to generate melodies (CS7CS4 final assignment, 2026/27).
-The starting point is the week-9 GPT script.
+A character-level GPT repurposed to generate melodies 
 
 ## Dataset
 
