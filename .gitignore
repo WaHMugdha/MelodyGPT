@@ -3,3 +3,5 @@ __pycache__/
 outputs.txt
 tasklist.txt
 runs/
+mlruns/
+mlflow.db

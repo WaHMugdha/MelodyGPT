@@ -157,8 +157,8 @@ def run_one(cfg, seed):
 # ------------------------------------------------------------ summarising
 def run_row(cfg, seed):
     name = f"{cfg['cid']}_s{seed}"
-    if not done(name):
-        return None
+    if not (os.path.exists(f'runs/{name}_eval.json') and os.path.exists(f'runs/{name}_log.csv')):
+        return None            # checkpoints (.pt) are not needed to summarise results
     log = list(csv.DictReader(open(f'runs/{name}_log.csv')))
     vals = [float(r['val_loss']) for r in log]
     best_i = int(np.argmin(vals))

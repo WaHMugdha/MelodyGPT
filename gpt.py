@@ -6,20 +6,20 @@ import json, os
 # hyperparameters
 batch_size = 64 # how many independent sequences will we process in parallel?
 block_size = 256 # what is the maximum context length for predictions?
-max_iters = 5000
+max_iters = 3000
 eval_interval = 100
-learning_rate = 3e-4
+learning_rate = 1e-3
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
-eval_iters = 200
+eval_iters = 50
 n_embd = 384
 n_head = 6
 n_layer = 6
 dropout = 0.2
 use_alibi = False # [ARCH] True: ALiBi relative positions (no position embedding table); False: original absolute embeddings
 n_copies = 5 # [AUG] transposed copies (+1..+5 semitones) of each training piece that are used (1..5)
-random_transpose = False # [AUG] True: also shift every training sequence by a random 0..11 semitones
+random_transpose = True # [AUG] True: also shift every training sequence by a random 0..11 semitones
 seed = 1337
-run_name = 'baseline'
+run_name = 'final'
 # ------------
 
 torch.manual_seed(seed)
